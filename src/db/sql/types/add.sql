@@ -11,7 +11,8 @@ INSERT INTO types (
   vi_name, zh_hans_name, zh_hant_name,
   taxonomic_rank,
   notes,
-  category_mask
+  category_mask,
+  wikipedia_url, eat_the_weeds_url, foraging_texas_url, urban_mushrooms_url, fruitipedia_url
 )
 VALUES (
   ${user_id},
@@ -26,7 +27,8 @@ VALUES (
   ${vi_name}, ${zh_hans_name}, ${zh_hant_name},
   ${taxonomic_rank},
   ${notes},
-  ${category_mask}
+  ${category_mask},
+  ${wikipedia_url}, ${eat_the_weeds_url}, ${foraging_texas_url}, ${urban_mushrooms_url}, ${fruitipedia_url}
 )
 RETURNING
   id,

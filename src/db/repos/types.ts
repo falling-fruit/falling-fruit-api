@@ -50,9 +50,83 @@ class Types {
     return Type.fromRow(type)
   }
 
-  async show(id: number | string): Promise<ApiType> {
+  async edit(
+    id: number | string,
+    obj: Partial<SubmitType> & Record<string, unknown>,
+  ): Promise<(ApiType & { notes?: string | null }) | null> {
+    const typeId = parseInt(String(id))
+    const oldRow = await this.db.oneOrNone<TypeRow>(sql.show, { id: typeId })
+    if (!oldRow) {
+      return null
+    }
+    const old = Type.fromRow(oldRow, { includeNotes: true })
+    const nameColumns = await this.nameColumns()
+    const values = Type.toRow(
+      { ...old, ...obj },
+      { nameColumns, defaultNames: this.default_names },
+    )
+    const type = await this.db.one<TypeRow>(sql.edit, {
+      ...values,
+      id: typeId,
+    })
+    return Type.fromRow(type, { includeNotes: true })
+  }
+
+  async delete(
+    id: number | string,
+  ): Promise<'deleted' | 'not_found' | 'in_use'> {
+    const values = { id: parseInt(String(id)) }
+    return this.db.tx(async (t) => {
+      const found = await t.oneOrNone('SELECT id FROM types WHERE id = ${id}', values)
+      if (!found) {
+        return 'not_found'
+      }
+      const used = await t.one<{ used: boolean }>(
+        'SELECT EXISTS (SELECT 1 FROM locations WHERE type_ids @> ARRAY[${id}::integer]) AS used',
+        values,
+      )
+      if (used.used) {
+        return 'in_use'
+      }
+      await t.none('DELETE FROM clusters WHERE type_id = ${id}', values)
+      await t.none('UPDATE invasives SET type_id = NULL WHERE type_id = ${id}', values)
+      await t.none(
+        'UPDATE types SET parent_id = (SELECT parent_id FROM types WHERE id = ${id}) WHERE parent_id = ${id}',
+        values,
+      )
+      await t.none('DELETE FROM types WHERE id = ${id}', values)
+      return 'deleted'
+    })
+  }
+
+  async merge(
+    id: number | string,
+    intoId: number | string,
+  ): Promise<ApiType | null> {
+    const values = {
+      from_id: parseInt(String(id)),
+      into_id: parseInt(String(intoId)),
+    }
+    return this.db.tx(async (t) => {
+      const found = await t.any<{ id: number }>(
+        'SELECT id FROM types WHERE id IN (${from_id}, ${into_id})',
+        values,
+      )
+      if (found.length < 2) {
+        return null
+      }
+      await t.none(sql.merge, values)
+      const type = await t.one<TypeRow>(sql.show, { id: values.into_id })
+      return Type.fromRow(type)
+    })
+  }
+
+  async show(
+    id: number | string,
+    { includeNotes = false }: { includeNotes?: boolean } = {},
+  ): Promise<ApiType & { notes?: string | null }> {
     const type = await this.db.one<TypeRow>(sql.show, { id: parseInt(String(id)) })
-    return Type.fromRow(type)
+    return Type.fromRow(type, { includeNotes })
   }
 
   async list(): Promise<ApiType[]> {

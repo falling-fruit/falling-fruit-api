@@ -166,9 +166,31 @@ export const BaseType = register(
     }),
 )
 
+const writableUrl = z
+  .url({ protocol: /^https?$/ })
+  .max(2048)
+  .openapi({ example: 'https://en.wikipedia.org/wiki/Malus_domestica' })
+
 export const SubmitType = allOf('SubmitType', [
   BaseType,
   z.object({
+    urls: z
+      .object({
+        wikipedia: writableUrl,
+        eat_the_weeds: writableUrl,
+        foraging_texas: writableUrl,
+        urban_mushrooms: writableUrl,
+        fruitipedia: writableUrl,
+      })
+      .partial()
+      .optional()
+      .openapi({
+        description:
+          'Links to more information, by resource code. Omitted resources are cleared. The `usda` link is read-only.',
+        example: {
+          wikipedia: 'https://en.wikipedia.org/wiki/Malus_domestica',
+        },
+      }),
     notes: z.string().min(1).nullable().optional().openapi({
       description: 'Submission notes.',
       example: 'The fruit are edible once cooked.',
@@ -205,6 +227,20 @@ export const Type = allOf('Type', [
 ]).openapi({
   title: 'Type',
   description: 'All Type properties.',
+})
+
+export const AdminType = allOf('AdminType', [
+  Type,
+  z.object({
+    notes: z.string().min(1).nullable().optional().openapi({
+      description:
+        'Submission notes. Only included for admins. Common names in languages without a column are stored in the notes by the API and omitted here (see `common_names`).',
+      example: 'The fruit are edible once cooked.',
+    }),
+  }),
+]).openapi({
+  title: 'Type (admin)',
+  description: 'All Type properties, with admin-only properties.',
 })
 
 // Locations
@@ -1076,6 +1112,7 @@ export type TypeCount = z.infer<typeof TypeCount>
 export type BaseType = z.infer<typeof BaseType>
 export type SubmitType = z.infer<typeof SubmitType>
 export type Type = z.infer<typeof Type>
+export type AdminType = z.infer<typeof AdminType>
 export type ListLocation = z.infer<typeof ListLocation>
 export type PatchLocation = z.infer<typeof PatchLocation>
 export type AddLocation = z.infer<typeof AddLocation>

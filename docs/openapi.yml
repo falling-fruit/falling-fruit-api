@@ -388,6 +388,37 @@ components:
         - $ref: '#/components/schemas/BaseType'
         - type: object
           properties:
+            urls:
+              type: object
+              properties:
+                wikipedia:
+                  type: string
+                  maxLength: 2048
+                  format: uri
+                  example: 'https://en.wikipedia.org/wiki/Malus_domestica'
+                eat_the_weeds:
+                  type: string
+                  maxLength: 2048
+                  format: uri
+                  example: 'https://en.wikipedia.org/wiki/Malus_domestica'
+                foraging_texas:
+                  type: string
+                  maxLength: 2048
+                  format: uri
+                  example: 'https://en.wikipedia.org/wiki/Malus_domestica'
+                urban_mushrooms:
+                  type: string
+                  maxLength: 2048
+                  format: uri
+                  example: 'https://en.wikipedia.org/wiki/Malus_domestica'
+                fruitipedia:
+                  type: string
+                  maxLength: 2048
+                  format: uri
+                  example: 'https://en.wikipedia.org/wiki/Malus_domestica'
+              description: 'Links to more information, by resource code. Omitted resources are cleared. The `usda` link is read-only.'
+              example:
+                wikipedia: 'https://en.wikipedia.org/wiki/Malus_domestica'
             notes:
               type: string
               nullable: true
@@ -447,6 +478,67 @@ components:
             - taxonomic_rank
             - common_names
             - urls
+    AdminType:
+      allOf:
+        - $ref: '#/components/schemas/IdField'
+        - $ref: '#/components/schemas/DateFields'
+        - $ref: '#/components/schemas/BaseType'
+        - type: object
+          properties:
+            parent_id:
+              type: integer
+              nullable: true
+              minimum: 1
+            pending:
+              type: boolean
+            scientific_names:
+              type: array
+              items:
+                type: string
+                minLength: 1
+            taxonomic_rank:
+              type: integer
+              nullable: true
+              minimum: 0
+              maximum: 9
+            common_names:
+              type: object
+              additionalProperties:
+                type: array
+                items:
+                  type: string
+                  minLength: 1
+            urls:
+              type: object
+              additionalProperties:
+                type: string
+                minLength: 1
+              description: |
+                Links to more information, by resource code.
+                - wikipedia: English Wikipedia (https://en.wikipedia.org)
+                - eat_the_weeds: Eat the Weeds (https://www.eattheweeds.com)
+                - foraging_texas: Foraging Texas (https://www.foragingtexas.com)
+                - urban_mushrooms: Urban Mushrooms (http://urbanmushrooms.com)
+                - fruitipedia: Fruitipedia (http://www.fruitipedia.com)
+                - usda: USDA Plants Database (https://plants.usda.gov)
+              example:
+                wikipedia: 'https://en.wikipedia.org/wiki/Malus_domestica'
+                eat_the_weeds: 'https://www.eattheweeds.com/apples-wild-crabapples'
+          required:
+            - parent_id
+            - pending
+            - scientific_names
+            - taxonomic_rank
+            - common_names
+            - urls
+        - type: object
+          properties:
+            notes:
+              type: string
+              nullable: true
+              minLength: 1
+              description: Submission notes. Only included for admins. Common names in languages without a column are stored in the notes by the API and omitted here (see `common_names`).
+              example: The fruit are edible once cooked.
     ListLocation:
       allOf:
         - $ref: '#/components/schemas/IdField'
@@ -2194,8 +2286,85 @@ paths:
         - Types
       security:
         - key: []
+        - key: []
+          token: []
       parameters:
         - $ref: '#/components/parameters/type_id'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AdminType'
+                  - title: Type (admin)
+                    description: 'All Type properties, with admin-only properties.'
+    put:
+      summary: Edit Type (admin only).
+      tags:
+        - Types
+      security:
+        - key: []
+          token: []
+      parameters:
+        - $ref: '#/components/parameters/type_id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/SubmitType'
+                - title: Type (submit)
+                  description: Type properties that can be submitted. At least one name (in `common_names.en` or `scientific_names`) is required.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AdminType'
+                  - title: Type (admin)
+                    description: 'All Type properties, with admin-only properties.'
+    delete:
+      summary: Delete unused Type (admin only).
+      tags:
+        - Types
+      security:
+        - key: []
+          token: []
+      parameters:
+        - $ref: '#/components/parameters/type_id'
+      responses:
+        '204':
+          description: Success (no content)
+  '/types/{id}/merge':
+    post:
+      summary: Merge Type into another Type (admin only).
+      description: 'Moves all Locations, clusters, invasive records, and child Types of the Type to `into_id`, then deletes the Type. Returns the target Type.'
+      tags:
+        - Types
+      security:
+        - key: []
+          token: []
+      parameters:
+        - $ref: '#/components/parameters/type_id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                into_id:
+                  type: integer
+                  minimum: 1
+                  description: ID of the Type to merge into.
+                  example: 114
+              required:
+                - into_id
       responses:
         '200':
           description: Success
