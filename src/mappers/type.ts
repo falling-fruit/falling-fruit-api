@@ -18,6 +18,8 @@ const URL_TAGS = [
   'fruitipedia',
 ]
 
+const NOTES_LOCALE = '[a-z]{2,3}(?:[_-][a-z]+)?'
+
 // The database row as returned by queries: the generated table columns (all
 // optional, since queries select varying subsets). Dynamic `*_name` and
 // `*_url` columns beyond those in the generated type are read via the string
@@ -122,7 +124,10 @@ export default {
   }
   // Extract common names from notes
   if (typeof type.notes === 'string' && type.notes) {
-    const regex = /^common_names\.([a-z]{2,3}(?:[_-][a-z]+)?): ([^\n]+)$/gm
+    const regex = new RegExp(
+      `^common_names\\.(${NOTES_LOCALE}): ([^\\n]+)$`,
+      'gm',
+    )
     let match
     while ((match = regex.exec(type.notes)) !== null) {
       const [_, locale, names] = match
@@ -134,7 +139,10 @@ export default {
       typeof type.notes === 'string'
         ? type.notes
             .split('\n')
-            .filter((line) => !/^common_names\.[a-z]{2,3}(?:[_-][a-z]+)?: /.test(line))
+            .filter(
+              (line) =>
+                !new RegExp(`^common_names\\.${NOTES_LOCALE}: `).test(line),
+            )
             .join('\n')
         : ''
     type.notes = rest || null

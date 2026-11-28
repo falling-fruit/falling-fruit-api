@@ -395,27 +395,22 @@ components:
                   type: string
                   maxLength: 2048
                   format: uri
-                  example: 'https://en.wikipedia.org/wiki/Malus_domestica'
                 eat_the_weeds:
                   type: string
                   maxLength: 2048
                   format: uri
-                  example: 'https://en.wikipedia.org/wiki/Malus_domestica'
                 foraging_texas:
                   type: string
                   maxLength: 2048
                   format: uri
-                  example: 'https://en.wikipedia.org/wiki/Malus_domestica'
                 urban_mushrooms:
                   type: string
                   maxLength: 2048
                   format: uri
-                  example: 'https://en.wikipedia.org/wiki/Malus_domestica'
                 fruitipedia:
                   type: string
                   maxLength: 2048
                   format: uri
-                  example: 'https://en.wikipedia.org/wiki/Malus_domestica'
               description: 'Links to more information, by resource code. Omitted resources are cleared. The `usda` link is read-only.'
               example:
                 wikipedia: 'https://en.wikipedia.org/wiki/Malus_domestica'

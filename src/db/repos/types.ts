@@ -77,7 +77,10 @@ class Types {
   ): Promise<'deleted' | 'not_found' | 'in_use'> {
     const values = { id: parseInt(String(id)) }
     return this.db.tx(async (t) => {
-      const found = await t.oneOrNone('SELECT id FROM types WHERE id = ${id}', values)
+      const found = await t.oneOrNone<{ id: number }>(
+        'SELECT id FROM types WHERE id = ${id}',
+        values,
+      )
       if (!found) {
         return 'not_found'
       }

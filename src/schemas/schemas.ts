@@ -166,21 +166,21 @@ export const BaseType = register(
     }),
 )
 
-const writableUrl = z
-  .url({ protocol: /^https?$/ })
-  .max(2048)
-  .openapi({ example: 'https://en.wikipedia.org/wiki/Malus_domestica' })
+const writableUrl = () =>
+  z.url({ protocol: /^https?$/ }).max(2048)
 
 export const SubmitType = allOf('SubmitType', [
   BaseType,
   z.object({
     urls: z
       .object({
-        wikipedia: writableUrl,
-        eat_the_weeds: writableUrl,
-        foraging_texas: writableUrl,
-        urban_mushrooms: writableUrl,
-        fruitipedia: writableUrl,
+        wikipedia: writableUrl(),
+        eat_the_weeds: writableUrl(
+        ),
+        foraging_texas: writableUrl(
+        ),
+        urban_mushrooms: writableUrl(),
+        fruitipedia: writableUrl(),
       })
       .partial()
       .optional()
