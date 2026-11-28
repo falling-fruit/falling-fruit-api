@@ -2,7 +2,7 @@ import makeRouter from './makeRouter'
 import type { Services } from './services'
 import { isAdmin } from '../auth'
 import { z } from '../schemas/registry'
-import { Type, TypeCount, SubmitType } from '../schemas/schemas'
+import { Type, AdminType, TypeCount, SubmitType } from '../schemas/schemas'
 import {
   boundsParam,
   muniParam,
@@ -11,7 +11,7 @@ import {
 } from '../schemas/parameters'
 
 export default function ({ db, middleware, auth }: Services) {
-  const { router, get, post } = makeRouter()
+  const { router, get, post, put, drop } = makeRouter()
 
   get(
     {
@@ -85,14 +85,104 @@ export default function ({ db, middleware, auth }: Services) {
       path: '/types/:id',
       summary: 'Fetch Type.',
       tags: ['Types'],
-      security: [{ key: [] }],
+      security: [{ key: [] }, { key: [], token: [] }],
       request: { params: z.object({ id: typeIdParam }) },
+      responses: {
+        '200': { description: 'Success', schema: AdminType },
+      },
+    },
+    auth.optional,
+    (req, user) =>
+      db.types.show(req.params.id, { includeNotes: isAdmin(user) }),
+  )
+
+  put(
+    {
+      path: '/types/:id',
+      summary: 'Edit Type (admin only).',
+      tags: ['Types'],
+      security: [{ key: [], token: [] }],
+      request: {
+        params: z.object({ id: typeIdParam }),
+        body: { schema: SubmitType, required: true },
+      },
+      responses: {
+        '200': { description: 'Success', schema: AdminType },
+      },
+    },
+    auth.required_role('admin'),
+    async (req, _user, res) => {
+      const edited = await db.types.edit(req.params.id, req.body)
+      if (!edited) {
+        return void res.status(404).json({ error: 'Not found' })
+      }
+      return edited
+    },
+  )
+
+  drop(
+    {
+      path: '/types/:id',
+      summary: 'Delete unused Type (admin only).',
+      tags: ['Types'],
+      security: [{ key: [], token: [] }],
+      request: { params: z.object({ id: typeIdParam }) },
+      responses: {
+        '204': { description: 'Success (no content)' },
+      },
+    },
+    auth.required_role('admin'),
+    async (req, _user, res) => {
+      const result = await db.types.delete(req.params.id)
+      if (result === 'not_found') {
+        return void res.status(404).json({ error: 'Not found' })
+      }
+      if (result === 'in_use') {
+        return void res.status(409).json({
+          error: 'Type is used by Locations; merge it into another Type instead',
+        })
+      }
+      return void res.status(204).send()
+    },
+  )
+
+  post(
+    {
+      path: '/types/:id/merge',
+      summary: 'Merge Type into another Type (admin only).',
+      description:
+        'Moves all Locations, clusters, invasive records, and child Types of the Type to `into_id`, then deletes the Type. Returns the target Type.',
+      tags: ['Types'],
+      security: [{ key: [], token: [] }],
+      request: {
+        params: z.object({ id: typeIdParam }),
+        body: {
+          schema: z.object({
+            into_id: z.number().int().min(1).openapi({
+              description: 'ID of the Type to merge into.',
+              example: 114,
+            }),
+          }),
+          required: true,
+        },
+      },
       responses: {
         '200': { description: 'Success', schema: Type },
       },
     },
-    auth.none,
-    (req) => db.types.show(req.params.id),
+    auth.required_role('admin'),
+    async (req, _user, res) => {
+      if (req.body.into_id === Number(req.params.id)) {
+        return void res
+          .status(400)
+          .json({ error: 'Cannot merge a type into itself' })
+      }
+      const merged = await db.types.merge(req.params.id, req.body.into_id)
+      if (!merged) {
+        return void res.status(404).json({ error: 'Not found' })
+      }
+      return merged
+    },
   )
 
   return router

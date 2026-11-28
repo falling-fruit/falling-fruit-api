@@ -1,4 +1,5 @@
 import type { Type } from '../schemas/schemas'
+import { usdaProfileUrl, usdaSymbol } from '../usda'
 import type { default as TypesRow } from '../db/generated/public/Types'
 
 type TypeCategory = 'forager' | 'freegan' | 'honeybee' | 'grafter'
@@ -9,6 +10,16 @@ const TYPE_CATEGORIES: TypeCategory[] = [
   'honeybee',
   'grafter',
 ]
+
+const URL_TAGS = [
+  'wikipedia',
+  'eat_the_weeds',
+  'foraging_texas',
+  'urban_mushrooms',
+  'fruitipedia',
+]
+
+const NOTES_LOCALE = '[a-z]{2,3}(?:[_-][a-z]+)?'
 
 // The database row as returned by queries: the generated table columns (all
 // optional, since queries select varying subsets). Dynamic `*_name` and
@@ -75,7 +86,7 @@ export default {
    * @param type - Raw type row.
    * @returns API-shaped type.
    */
-  fromRow(row: TypeRow): Type {
+  fromRow(row: TypeRow, { includeNotes = false }: { includeNotes?: boolean } = {}): Type & { notes?: string | null } {
   const type: FromRowWorking = row
   const replaced: string[] = []
   const scientific_names: string[] = []
@@ -114,14 +125,31 @@ export default {
   }
   // Extract common names from notes
   if (typeof type.notes === 'string' && type.notes) {
-    const regex = /^common_names\.([a-z]{2}(?:_[a-z]{2})?): ([^\n]+)$/gm
+    const regex = new RegExp(
+      `^common_names\\.(${NOTES_LOCALE}): ([^\\n]+)$`,
+      'gm',
+    )
     let match
     while ((match = regex.exec(type.notes)) !== null) {
       const [_, locale, names] = match
       common_names[locale] = names.split(', ')
     }
   }
-  delete type.notes
+  if (includeNotes) {
+    const rest =
+      typeof type.notes === 'string'
+        ? type.notes
+            .split('\n')
+            .filter(
+              (line) =>
+                !new RegExp(`^common_names\\.${NOTES_LOCALE}: `).test(line),
+            )
+            .join('\n')
+        : ''
+    type.notes = rest || null
+  } else {
+    delete type.notes
+  }
   // Append English synonyms
   if (typeof type.en_synonyms === 'string' && type.en_synonyms) {
     const synonyms = type.en_synonyms.split(', ')
@@ -140,9 +168,9 @@ export default {
       delete common_names[key]
     }
   }
-  // TEMP: Generate USDA URL from symbol
+  // Generate USDA URL from symbol
   if (typeof type.usda_symbol === 'string' && type.usda_symbol) {
-    urls.usda = `https://plants.usda.gov/home/plantProfile?symbol=${type.usda_symbol}`
+    urls.usda = usdaProfileUrl(type.usda_symbol)
   }
   replaced.push('usda_symbol')
   // Format categories: {categories: [category, ...]}
@@ -202,6 +230,12 @@ export default {
     values.category_mask = mask_bits(values.categories, TYPE_CATEGORIES)
     delete values.categories
   }
+  const urls = (values.urls ?? {}) as Record<string, string | undefined>
+  for (const tag of URL_TAGS) {
+    values[`${tag}_url`] = urls[tag] ?? null
+  }
+  values.usda_symbol = urls.usda ? usdaSymbol(urls.usda) : null
+  delete values.urls
   // Fill in the full column skeleton.
   values = {
     ...Object.fromEntries(nameColumns.map((x) => [x, null])),
