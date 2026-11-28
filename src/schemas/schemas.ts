@@ -167,8 +167,7 @@ export const BaseType = register(
     }),
 )
 
-const writableUrl = () =>
-  z.url({ protocol: /^https?$/ }).max(2048)
+const writableUrl = () => z.url({ protocol: /^https?$/ }).max(2048)
 
 export const SubmitType = allOf('SubmitType', [
   BaseType,
@@ -176,12 +175,13 @@ export const SubmitType = allOf('SubmitType', [
     urls: z
       .object({
         wikipedia: writableUrl(),
-        eat_the_weeds: writableUrl(
-        ),
-        foraging_texas: writableUrl(
-        ),
+        eat_the_weeds: writableUrl(),
+        foraging_texas: writableUrl(),
         urban_mushrooms: writableUrl(),
         fruitipedia: writableUrl(),
+        usda: z
+          .string()
+          .regex(USDA_PROFILE_URL_PATTERN, 'Must be a USDA plant profile URL'),
       })
       .partial()
       .optional()

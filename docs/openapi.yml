@@ -411,6 +411,9 @@ components:
                   type: string
                   maxLength: 2048
                   format: uri
+                usda:
+                  type: string
+                  pattern: '^https:\/\/plants\.sc\.egov\.usda\.gov\/plant-profile\/([A-Za-z0-9-]+)$'
               description: 'Links to more information, by resource code. Omitted resources are cleared. The `usda` link must be a USDA plant profile URL.'
               example:
                 wikipedia: 'https://en.wikipedia.org/wiki/Malus_domestica'
