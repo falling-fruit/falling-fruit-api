@@ -1,5 +1,6 @@
 import { z, register, allOf, inlineAllOf, intEnum } from './registry'
 import { Polygon } from './geojson'
+import { USDA_PROFILE_URL_PATTERN } from '../usda'
 import { emailProp, nameProp, bioProp, problemCodeProp, resolutionCodeProp } from './properties'
 
 const normalizeLongitude = (lng: number) => ((((lng + 180) % 360) + 360) % 360) - 180
@@ -186,7 +187,7 @@ export const SubmitType = allOf('SubmitType', [
       .optional()
       .openapi({
         description:
-          'Links to more information, by resource code. Omitted resources are cleared. The `usda` link is read-only.',
+          'Links to more information, by resource code. Omitted resources are cleared. The `usda` link must be a USDA plant profile URL.',
         example: {
           wikipedia: 'https://en.wikipedia.org/wiki/Malus_domestica',
         },
@@ -216,7 +217,7 @@ export const Type = allOf('Type', [
       .record(z.string(), z.string().min(1))
       .openapi({
         description:
-          'Links to more information, by resource code.\n- wikipedia: English Wikipedia (https://en.wikipedia.org)\n- eat_the_weeds: Eat the Weeds (https://www.eattheweeds.com)\n- foraging_texas: Foraging Texas (https://www.foragingtexas.com)\n- urban_mushrooms: Urban Mushrooms (http://urbanmushrooms.com)\n- fruitipedia: Fruitipedia (http://www.fruitipedia.com)\n- usda: USDA Plants Database (https://plants.usda.gov)\n',
+          'Links to more information, by resource code.\n- wikipedia: English Wikipedia (https://en.wikipedia.org)\n- eat_the_weeds: Eat the Weeds (https://www.eattheweeds.com)\n- foraging_texas: Foraging Texas (https://www.foragingtexas.com)\n- urban_mushrooms: Urban Mushrooms (http://urbanmushrooms.com)\n- fruitipedia: Fruitipedia (http://www.fruitipedia.com)\n- usda: USDA Plants Database (https://plants.sc.egov.usda.gov)\n',
         example: {
           wikipedia: 'https://en.wikipedia.org/wiki/Malus_domestica',
           eat_the_weeds:

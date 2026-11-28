@@ -12,7 +12,7 @@ INSERT INTO types (
   taxonomic_rank,
   notes,
   category_mask,
-  wikipedia_url, eat_the_weeds_url, foraging_texas_url, urban_mushrooms_url, fruitipedia_url
+  wikipedia_url, eat_the_weeds_url, foraging_texas_url, urban_mushrooms_url, fruitipedia_url, usda_symbol
 )
 VALUES (
   ${user_id},
@@ -28,7 +28,7 @@ VALUES (
   ${taxonomic_rank},
   ${notes},
   ${category_mask},
-  ${wikipedia_url}, ${eat_the_weeds_url}, ${foraging_texas_url}, ${urban_mushrooms_url}, ${fruitipedia_url}
+  ${wikipedia_url}, ${eat_the_weeds_url}, ${foraging_texas_url}, ${urban_mushrooms_url}, ${fruitipedia_url}, ${usda_symbol}
 )
 RETURNING
   id,

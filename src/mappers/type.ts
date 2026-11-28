@@ -1,4 +1,5 @@
 import type { Type } from '../schemas/schemas'
+import { usdaProfileUrl, usdaSymbol } from '../usda'
 import type { default as TypesRow } from '../db/generated/public/Types'
 
 type TypeCategory = 'forager' | 'freegan' | 'honeybee' | 'grafter'
@@ -167,9 +168,9 @@ export default {
       delete common_names[key]
     }
   }
-  // TEMP: Generate USDA URL from symbol
+  // Generate USDA URL from symbol
   if (typeof type.usda_symbol === 'string' && type.usda_symbol) {
-    urls.usda = `https://plants.usda.gov/home/plantProfile?symbol=${type.usda_symbol}`
+    urls.usda = usdaProfileUrl(type.usda_symbol)
   }
   replaced.push('usda_symbol')
   // Format categories: {categories: [category, ...]}
@@ -233,6 +234,7 @@ export default {
   for (const tag of URL_TAGS) {
     values[`${tag}_url`] = urls[tag] ?? null
   }
+  values.usda_symbol = urls.usda ? usdaSymbol(urls.usda) : null
   delete values.urls
   // Fill in the full column skeleton.
   values = {

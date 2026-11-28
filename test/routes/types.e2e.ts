@@ -15,6 +15,7 @@ test('types lifecycle', async () => {
   const user = await setup.createUser({ email: 'user@example.com' })
   const wikipedia = 'https://en.wikipedia.org/wiki/Apple'
   const fruitipedia = 'http://www.fruitipedia.com/apple'
+  const usda = 'https://plants.sc.egov.usda.gov/plant-profile/MADO2'
 
   const created = await setup.request('/types', {
     method: 'POST',
@@ -48,6 +49,14 @@ test('types lifecycle', async () => {
     })
     assert.equal(invalid.status, 400)
   }
+  const badUsda = await setup.request('/types', {
+    method: 'POST',
+    body: {
+      common_names: { en: ['Bad'] },
+      urls: { usda: 'https://example.com/plant-profile/MADO2' },
+    },
+  })
+  assert.equal(badUsda.status, 400)
 
   const approved = await setup.request('/types', {
     method: 'POST',
@@ -83,7 +92,7 @@ test('types lifecycle', async () => {
       categories: ['forager'],
       taxonomic_rank: 8,
       notes: 'Edible once cooked.',
-      urls: { fruitipedia },
+      urls: { fruitipedia, usda },
       pending: false,
     },
     headers: admin.authHeaders,
@@ -92,7 +101,10 @@ test('types lifecycle', async () => {
   assert.equal((edited.body as { id: number }).id, appleId)
   assert.equal((edited.body as { pending: boolean }).pending, false)
   assert.equal((edited.body as { notes: string }).notes, 'Edible once cooked.')
-  assert.deepEqual((edited.body as { urls: object }).urls, { fruitipedia })
+  assert.deepEqual((edited.body as { urls: object }).urls, {
+    fruitipedia,
+    usda,
+  })
 
   const partial = await setup.request(`/types/${appleId}`, {
     method: 'PUT',
@@ -109,7 +121,7 @@ test('types lifecycle', async () => {
   assert.deepEqual(partialBody.scientific_names, ['Malus domestica'])
   assert.deepEqual(partialBody.categories, ['forager'])
   assert.equal(partialBody.notes, 'Edible once cooked.')
-  assert.deepEqual(partialBody.urls, { fruitipedia })
+  assert.deepEqual(partialBody.urls, { fruitipedia, usda })
 
   const cleared = await setup.request(`/types/${appleId}`, {
     method: 'PUT',

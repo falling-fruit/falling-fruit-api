@@ -18,6 +18,7 @@ UPDATE types SET
   foraging_texas_url = ${foraging_texas_url},
   urban_mushrooms_url = ${urban_mushrooms_url},
   fruitipedia_url = ${fruitipedia_url},
+  usda_symbol = ${usda_symbol},
   updated_at = now()
 WHERE id = ${id}
 RETURNING

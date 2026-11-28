@@ -26,7 +26,7 @@ const fixtures: Record<string, TypeInput> = {
     scientific_names: ['Malus domestica', 'Malus pumila'],
     categories: ['forager', 'grafter'],
     urls: {
-      usda: 'https://plants.usda.gov/home/plantProfile?symbol=MADO2'
+      usda: 'https://plants.sc.egov.usda.gov/plant-profile/MADO2'
     },
     taxonomic_rank: 20,
     pending: false,
@@ -57,3 +57,14 @@ for (const [name, apiObj] of Object.entries(fixtures)) {
     assert.deepEqual(twice, once)
   })
 }
+
+test('toRow stores the USDA symbol parsed from the profile url', () => {
+  const row = Type.toRow(
+    {
+      common_names: { en: ['Apple'] },
+      urls: { usda: 'https://plants.sc.egov.usda.gov/plant-profile/MADO2' },
+    },
+    { nameColumns, defaultNames },
+  )
+  assert.equal(row.usda_symbol, 'MADO2')
+})
