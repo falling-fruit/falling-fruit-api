@@ -12,6 +12,7 @@ import Location from '../../mappers/location'
 import Type from '../../mappers/type'
 import { parse_bounds } from '../../parsers/bounds'
 import type { Protocol, Pgp } from '../types'
+import type { ReverseGeocoded } from '../../geocoding/GoogleReverseGeocoder'
 import type {
   AddLocation,
   Location as ApiLocation,
@@ -19,6 +20,8 @@ import type {
 } from '../../schemas/schemas'
 
 const sql = sqlModule.locations
+
+type PendingGeocoding = { id: number; lat: number; lng: number }
 
 type LocationRow = Parameters<typeof Location.fromRow>[0] & { id: number }
 
@@ -203,6 +206,38 @@ class Locations {
     ]
     const values = { where: filters.filter(Boolean).join(' AND ') }
     return this.db.one<{ count: number }>(sql.count, values)
+  }
+
+  pendingGeocoding(limit: number): Promise<PendingGeocoding[]> {
+    return this.db.any<PendingGeocoding>(
+      `SELECT id, lat, lng
+      FROM locations
+      WHERE address IS NULL
+        AND lat IS NOT NULL
+        AND lng IS NOT NULL
+        AND hidden IS NOT TRUE
+      ORDER BY id DESC
+      LIMIT $/limit/`,
+      { limit },
+    )
+  }
+
+  async setGeocoding(id: number, result: ReverseGeocoded | null) {
+    await this.db.none(
+      `UPDATE locations
+      SET address = $/address/,
+        city = COALESCE(city, $/city/),
+        state = COALESCE(state, $/state/),
+        country = COALESCE(country, $/country/)
+      WHERE id = $/id/ AND address IS NULL`,
+      {
+        id,
+        address: result?.address ?? '',
+        city: result?.city ?? null,
+        state: result?.state ?? null,
+        country: result?.country ?? null,
+      },
+    )
   }
 
   delete(id: number | string) {
