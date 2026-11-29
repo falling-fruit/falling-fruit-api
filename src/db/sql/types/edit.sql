@@ -1,6 +1,7 @@
 UPDATE types SET
   parent_id = ${parent_id},
   pending = ${pending},
+  edibility = ${edibility},
   en_name = ${en_name},
   en_synonyms = ${en_synonyms},
   scientific_name = ${scientific_name},
@@ -25,6 +26,7 @@ RETURNING
   id,
   parent_id,
   pending,
+  edibility,
   created_at,
   updated_at,
   scientific_name,

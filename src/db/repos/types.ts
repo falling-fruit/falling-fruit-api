@@ -9,7 +9,11 @@ import Type from '../../mappers/type'
 import { parse_bounds } from '../../parsers/bounds'
 import type { Protocol, Pgp } from '../types'
 import type { default as TypesRow } from '../generated/public/Types'
-import type { SubmitType, Type as ApiType, TypeCount } from '../../schemas/schemas'
+import type {
+  SubmitType,
+  Type as ApiType,
+  TypeCount,
+} from '../../schemas/schemas'
 
 const sql = sqlModule.types
 
@@ -53,13 +57,18 @@ class Types {
   async edit(
     id: number | string,
     obj: Partial<SubmitType> & Record<string, unknown>,
-  ): Promise<(ApiType & { notes?: string | null }) | null> {
+  ): Promise<
+    (ApiType & { notes?: string | null; edibility?: string | null }) | null
+  > {
     const typeId = parseInt(String(id))
     const oldRow = await this.db.oneOrNone<TypeRow>(sql.show, { id: typeId })
     if (!oldRow) {
       return null
     }
-    const old = Type.fromRow(oldRow, { includeNotes: true })
+    const old = Type.fromRow(oldRow, {
+      includeNotes: true,
+      includeEdibility: true,
+    })
     const nameColumns = await this.nameColumns()
     const values = Type.toRow(
       { ...old, ...obj },
@@ -69,7 +78,10 @@ class Types {
       ...values,
       id: typeId,
     })
-    return Type.fromRow(type, { includeNotes: true })
+    return Type.fromRow(type, {
+      includeNotes: true,
+      includeEdibility: true,
+    })
   }
 
   async delete(
@@ -126,10 +138,13 @@ class Types {
 
   async show(
     id: number | string,
-    { includeNotes = false }: { includeNotes?: boolean } = {},
-  ): Promise<ApiType & { notes?: string | null }> {
+    {
+      includeNotes = false,
+      includeEdibility = false,
+    }: { includeNotes?: boolean; includeEdibility?: boolean } = {},
+  ): Promise<ApiType & { notes?: string | null; edibility?: string | null }> {
     const type = await this.db.one<TypeRow>(sql.show, { id: parseInt(String(id)) })
-    return Type.fromRow(type, { includeNotes })
+    return Type.fromRow(type, { includeNotes, includeEdibility })
   }
 
   async list(): Promise<ApiType[]> {

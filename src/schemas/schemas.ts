@@ -196,6 +196,11 @@ export const SubmitType = allOf('SubmitType', [
       description: 'Submission notes.',
       example: 'The fruit are edible once cooked.',
     }),
+    edibility: z.enum(['1', '2', '-1']).nullable().optional().openapi({
+      description:
+        'Type edibility.\n- 1: Include.\n- 2: Maybe include.\n- -1: Not worth it (or toxic).',
+      example: '1',
+    }),
   }),
 ]).openapi({
   title: 'Type (submit)',
@@ -233,6 +238,11 @@ export const Type = allOf('Type', [
 export const AdminType = allOf('AdminType', [
   Type,
   z.object({
+    edibility: z.string().nullable().optional().openapi({
+      description:
+        'Type edibility.\n- 1: Include.\n- 2: Maybe include.\n- -1: Not worth it (or toxic).',
+      example: '1',
+    }),
     notes: z.string().min(1).nullable().optional().openapi({
       description:
         'Submission notes. Only included for admins. Common names in languages without a column are stored in the notes by the API and omitted here (see `common_names`).',

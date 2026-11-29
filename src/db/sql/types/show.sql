@@ -1,5 +1,5 @@
 SELECT
-  id, parent_id, pending,
+  id, parent_id, pending, edibility,
   created_at, updated_at,
   scientific_name, scientific_synonyms, taxonomic_rank,
   en_name, en_synonyms,

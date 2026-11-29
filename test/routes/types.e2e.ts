@@ -19,7 +19,11 @@ test('types lifecycle', async () => {
 
   const created = await setup.request('/types', {
     method: 'POST',
-    body: { common_names: { en: ['Apple'] }, urls: { wikipedia } },
+    body: {
+      common_names: { en: ['Apple'] },
+      urls: { wikipedia },
+      edibility: '2',
+    },
   })
   assert.equal(created.status, 200)
   const createdBody = created.body as {
@@ -32,6 +36,10 @@ test('types lifecycle', async () => {
   assert.deepEqual(createdBody.common_names.en, ['Apple'])
   assert.deepEqual(createdBody.urls, { wikipedia })
   const appleId = createdBody.id
+  const submittedType = await setup.request(`/types/${appleId}`, {
+    headers: admin.authHeaders,
+  })
+  assert.equal((submittedType.body as { edibility: string }).edibility, '2')
 
   const nonAdminApproval = await setup.request('/types', {
     method: 'POST',
@@ -73,6 +81,7 @@ test('types lifecycle', async () => {
     .map((type) => type.common_names.en[0])
     .sort()
   assert.deepEqual(names, ['Apple', 'Pear'])
+  assert.equal('edibility' in (list.body as object[])[0], false)
 
   const putPayload = { common_names: { en: ['Apple'] }, notes: 'Updated.' }
   for (const headers of [undefined, user.authHeaders]) {
@@ -94,6 +103,7 @@ test('types lifecycle', async () => {
       notes: 'Edible once cooked.',
       urls: { fruitipedia, usda },
       pending: false,
+      edibility: '1',
     },
     headers: admin.authHeaders,
   })
@@ -101,6 +111,7 @@ test('types lifecycle', async () => {
   assert.equal((edited.body as { id: number }).id, appleId)
   assert.equal((edited.body as { pending: boolean }).pending, false)
   assert.equal((edited.body as { notes: string }).notes, 'Edible once cooked.')
+  assert.equal((edited.body as { edibility: string }).edibility, '1')
   assert.deepEqual((edited.body as { urls: object }).urls, {
     fruitipedia,
     usda,
@@ -122,6 +133,41 @@ test('types lifecycle', async () => {
   assert.deepEqual(partialBody.categories, ['forager'])
   assert.equal(partialBody.notes, 'Edible once cooked.')
   assert.deepEqual(partialBody.urls, { fruitipedia, usda })
+  assert.equal(partialBody.edibility, '1')
+
+  const invalidEdibility = await setup.request(`/types/${appleId}`, {
+    method: 'PUT',
+    body: { edibility: '0' },
+    headers: admin.authHeaders,
+  })
+  assert.equal(invalidEdibility.status, 400)
+  for (const edibility of ['2', '-1']) {
+    const updatedEdibility = await setup.request(`/types/${appleId}`, {
+      method: 'PUT',
+      body: { edibility },
+      headers: admin.authHeaders,
+    })
+    assert.equal(updatedEdibility.status, 200)
+    assert.equal(
+      (updatedEdibility.body as { edibility: string }).edibility,
+      edibility,
+    )
+  }
+  const clearedEdibility = await setup.request(`/types/${appleId}`, {
+    method: 'PUT',
+    body: { edibility: null },
+    headers: admin.authHeaders,
+  })
+  assert.equal(clearedEdibility.status, 200)
+  assert.equal(
+    (clearedEdibility.body as { edibility: null }).edibility,
+    null,
+  )
+  await setup.request(`/types/${appleId}`, {
+    method: 'PUT',
+    body: { edibility: '1' },
+    headers: admin.authHeaders,
+  })
 
   const cleared = await setup.request(`/types/${appleId}`, {
     method: 'PUT',
@@ -147,8 +193,11 @@ test('types lifecycle', async () => {
   assert.equal(asAdmin.status, 200)
   assert.equal((asAdmin.body as { id: number }).id, appleId)
   assert.equal((asAdmin.body as { notes: string }).notes, 'Edible once cooked.')
+  assert.equal((asAdmin.body as { edibility: string }).edibility, '1')
   assert.equal('notes' in (asUser.body as object), false)
+  assert.equal('edibility' in (asUser.body as object), false)
   assert.equal('notes' in (anonymous.body as object), false)
+  assert.equal('edibility' in (anonymous.body as object), false)
 
   const plum = await setup.db.types.add({ common_names: { en: ['Plum'] } })
   const only = await setup.db.locations.add({
