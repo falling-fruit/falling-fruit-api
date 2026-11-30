@@ -23,7 +23,10 @@ if (!Number.isInteger(limit) || limit < 1) {
 const db = makeDb(databaseUrl, false)
 const geocoder = new GoogleReverseGeocoder(apiKey)
 
+const timestamp = () => new Date().toISOString()
+
 try {
+  console.log(`${timestamp()} Started (limit ${limit})`)
   const pending = await db.locations.pendingReverseGeocoding(limit)
   const summary = { geocoded: 0, empty: 0, failed: 0, quotaExceeded: false }
   for (const { id, lat, lng } of pending) {
@@ -43,11 +46,19 @@ try {
     await db.locations.setReverseGeocode(id, result)
     if (result) {
       summary.geocoded += 1
+      console.log(
+        `${timestamp()} Geocoded location ${id} (${lat}, ${lng}): ${result.address}`,
+      )
     } else {
       summary.empty += 1
+      console.log(
+        `${timestamp()} No result for location ${id} (${lat}, ${lng})`,
+      )
     }
   }
-  console.log(JSON.stringify({ limit, ...summary }))
+  console.log(
+    `${timestamp()} Finished ${JSON.stringify({ limit, ...summary })}`,
+  )
   if (summary.quotaExceeded) {
     process.exitCode = 1
   }
