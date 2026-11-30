@@ -12,7 +12,7 @@ import Location from '../../mappers/location'
 import Type from '../../mappers/type'
 import { parse_bounds } from '../../parsers/bounds'
 import type { Protocol, Pgp } from '../types'
-import type { ReverseGeocoded } from '../../geocoding/GoogleReverseGeocoder'
+import type { ReverseGeocode } from '../../geocoding/GoogleReverseGeocoder'
 import type {
   AddLocation,
   Location as ApiLocation,
@@ -21,7 +21,7 @@ import type {
 
 const sql = sqlModule.locations
 
-type PendingGeocoding = { id: number; lat: number; lng: number }
+type PendingReverseGeocoding = { id: number; lat: number; lng: number }
 
 type LocationRow = Parameters<typeof Location.fromRow>[0] & { id: number }
 
@@ -208,28 +208,22 @@ class Locations {
     return this.db.one<{ count: number }>(sql.count, values)
   }
 
-  pendingGeocoding(limit: number): Promise<PendingGeocoding[]> {
-    return this.db.any<PendingGeocoding>(
-      `SELECT id, lat, lng
-      FROM locations
-      WHERE address IS NULL
-        AND lat IS NOT NULL
-        AND lng IS NOT NULL
-        AND hidden IS NOT TRUE
-      ORDER BY id DESC
-      LIMIT $/limit/`,
+  pendingReverseGeocoding(limit: number): Promise<PendingReverseGeocoding[]> {
+    return this.db.any<PendingReverseGeocoding>(
+      'SELECT id, lat, lng ' +
+        'FROM locations ' +
+        'WHERE address IS NULL AND lat IS NOT NULL AND lng IS NOT NULL AND hidden IS NOT TRUE ' +
+        'ORDER BY updated_at DESC LIMIT ${limit}',
       { limit },
     )
   }
 
-  async setGeocoding(id: number, result: ReverseGeocoded | null) {
+  async setReverseGeocode(id: number, result: ReverseGeocode | null) {
     await this.db.none(
-      `UPDATE locations
-      SET address = $/address/,
-        city = COALESCE(city, $/city/),
-        state = COALESCE(state, $/state/),
-        country = COALESCE(country, $/country/)
-      WHERE id = $/id/ AND address IS NULL`,
+      'UPDATE locations ' +
+        'SET address = ${address}, city = COALESCE(city, ${city}), ' +
+        'state = COALESCE(state, ${state}), country = COALESCE(country, ${country}) ' +
+        'WHERE id = ${id} AND address IS NULL',
       {
         id,
         address: result?.address ?? '',

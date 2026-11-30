@@ -7,7 +7,7 @@ const CITY_COMPONENTS = [
   'administrative_area_level_2',
 ]
 
-export type ReverseGeocoded = {
+export type ReverseGeocode = {
   address: string
   city: string | null
   state: string | null
@@ -76,7 +76,7 @@ export class GoogleReverseGeocoder {
   async reverseGeocode(
     lat: number,
     lng: number,
-  ): Promise<ReverseGeocoded | null> {
+  ): Promise<ReverseGeocode | null> {
     const [result] = await this.query({ latlng: `${lat},${lng}` })
     if (!result) {
       return null

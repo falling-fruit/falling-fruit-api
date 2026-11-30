@@ -16,15 +16,15 @@ if (!apiKey) {
 }
 
 const limit = Number(process.env.GEOCODE_LIMIT ?? '20')
-if (!Number.isInteger(limit) || limit < 0) {
-  throw new Error('GEOCODE_LIMIT must be a non-negative integer')
+if (!Number.isInteger(limit) || limit < 1) {
+  throw new Error('GEOCODE_LIMIT must be a positive integer')
 }
 
 const db = makeDb(databaseUrl, false)
 const geocoder = new GoogleReverseGeocoder(apiKey)
 
 try {
-  const pending = await db.locations.pendingGeocoding(limit)
+  const pending = await db.locations.pendingReverseGeocoding(limit)
   const summary = { geocoded: 0, empty: 0, failed: 0, quotaExceeded: false }
   for (const { id, lat, lng } of pending) {
     let result
@@ -40,7 +40,7 @@ try {
       console.error(`Failed location ${id}: ${(error as Error).message}`)
       continue
     }
-    await db.locations.setGeocoding(id, result)
+    await db.locations.setReverseGeocode(id, result)
     if (result) {
       summary.geocoded += 1
     } else {
