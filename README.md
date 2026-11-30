@@ -105,6 +105,16 @@ Row types in [`src/db/generated/`](src/db/generated/) are derived from the datab
 yarn codegen
 ```
 
+## Data export
+
+Needs `psql` (`postgresql-client`) and `bzip2` binaries.
+
+```sh
+scripts/export_table.sh export_locations exports/locations.csv.bz2
+scripts/export_table.sh export_types exports/types.csv.bz2
+```
+
+
 ## Documentation
 
 The OpenAPI spec is generated from Zod schemas, which are the single source of

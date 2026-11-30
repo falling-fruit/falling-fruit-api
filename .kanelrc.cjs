@@ -6,6 +6,7 @@ module.exports = {
   schemas: ['public'],
   outputPath: './src/db/generated',
   preDeleteOutputFolder: true,
+  typeFilter: (pgType) => !pgType.name.startsWith('export_'),
   enumStyle: 'type',
   tsModuleFormat: 'esm',
   // NOTE: kanel prints "Unknown type 'geometry' / 'double precision'" for the
