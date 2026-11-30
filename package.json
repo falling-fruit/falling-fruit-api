@@ -20,6 +20,7 @@
   "scripts": {
     "start": "yarn dbmate up && tsx scripts/seed-dev.ts && tsx src/index.ts",
     "precommit": "yarn lint && yarn knip && yarn typecheck && yarn docs && yarn codegen && yarn test",
+    "geocode": "tsx scripts/geocode-locations.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
     "knip": "knip",

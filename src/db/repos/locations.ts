@@ -12,6 +12,7 @@ import Location from '../../mappers/location'
 import Type from '../../mappers/type'
 import { parse_bounds } from '../../parsers/bounds'
 import type { Protocol, Pgp } from '../types'
+import type { ReverseGeocode } from '../../geocoding/GoogleReverseGeocoder'
 import type {
   AddLocation,
   Location as ApiLocation,
@@ -19,6 +20,8 @@ import type {
 } from '../../schemas/schemas'
 
 const sql = sqlModule.locations
+
+type PendingReverseGeocoding = { id: number; lat: number; lng: number }
 
 type LocationRow = Parameters<typeof Location.fromRow>[0] & { id: number }
 
@@ -203,6 +206,22 @@ class Locations {
     ]
     const values = { where: filters.filter(Boolean).join(' AND ') }
     return this.db.one<{ count: number }>(sql.count, values)
+  }
+
+  pendingReverseGeocoding(limit: number): Promise<PendingReverseGeocoding[]> {
+    return this.db.any<PendingReverseGeocoding>(sql.pendingReverseGeocoding, {
+      limit,
+    })
+  }
+
+  async setReverseGeocode(id: number, result: ReverseGeocode | null) {
+    await this.db.none(sql.setReverseGeocode, {
+      id,
+      address: result?.address ?? '',
+      city: result?.city ?? null,
+      state: result?.state ?? null,
+      country: result?.country ?? null,
+    })
   }
 
   delete(id: number | string) {
