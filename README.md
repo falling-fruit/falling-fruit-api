@@ -67,11 +67,28 @@ yarn dbmate drop
 
 ## Usage
 
+### Development
+
+Migrates and seeds the development database, then runs the server with hot reloading (`tsx watch`). Visit http://localhost:3300.
+
 ```sh
 yarn start
 ```
 
-Visit http://localhost:3300.
+
+### Production
+
+Runs [`pm2`](https://pm2.keymetrics.io) with `NODE_ENV=production`. Expected to be installed globally. Configured in [`ecosystem.config.cjs`](ecosystem.config.cjs).
+
+```sh
+
+yarn serve       # start or reload
+yarn serve:stop  # stop and remove from pm2
+yarn pm2 status  # show the process table
+yarn pm2 logs  # tail logs
+yarn pm2 monit # PM2 console
+```
+
 
 ## Testing
 
