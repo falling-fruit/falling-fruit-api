@@ -3,6 +3,7 @@
   "entry": ["test/**/*.{test,e2e}.ts"],
   "project": ["src/**/*.ts", "scripts/**/*.ts", "test/**/*.ts"],
   "ignore": ["src/db/generated/**"],
+  "ignoreBinaries": ["pm2"],
   "ignoreDependencies": ["openapi-types", "@electric-sql/pglite"],
   "rules": {
     "exports": "off",
