@@ -2,7 +2,12 @@ import makeRouter from './makeRouter'
 import type { Services } from './services'
 import { isAdmin } from '../auth'
 import { z } from '../schemas/registry'
-import { Type, AdminType, TypeCount, SubmitType } from '../schemas/schemas'
+import {
+  Type,
+  AdminType,
+  TypeCount,
+  SubmitType,
+} from '../schemas/schemas'
 import {
   boundsParam,
   muniParam,
@@ -92,8 +97,13 @@ export default function ({ db, middleware, auth }: Services) {
       },
     },
     auth.optional,
-    (req, user) =>
-      db.types.show(req.params.id, { includeNotes: isAdmin(user) }),
+    (req, user) => {
+      const admin = isAdmin(user)
+      return db.types.show(req.params.id, {
+        includeNotes: admin,
+        includeEdibility: admin,
+      })
+    },
   )
 
   put(

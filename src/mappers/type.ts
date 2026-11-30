@@ -86,7 +86,13 @@ export default {
    * @param type - Raw type row.
    * @returns API-shaped type.
    */
-  fromRow(row: TypeRow, { includeNotes = false }: { includeNotes?: boolean } = {}): Type & { notes?: string | null } {
+  fromRow(
+    row: TypeRow,
+    {
+      includeNotes = false,
+      includeEdibility = false,
+    }: { includeNotes?: boolean; includeEdibility?: boolean } = {},
+  ): Type & { notes?: string | null; edibility?: string | null } {
   const type: FromRowWorking = row
   const replaced: string[] = []
   const scientific_names: string[] = []
@@ -150,6 +156,9 @@ export default {
   } else {
     delete type.notes
   }
+  if (!includeEdibility) {
+    delete type.edibility
+  }
   // Append English synonyms
   if (typeof type.en_synonyms === 'string' && type.en_synonyms) {
     const synonyms = type.en_synonyms.split(', ')
@@ -182,7 +191,7 @@ export default {
   for (const key of replaced) {
     delete type[key]
   }
-  return type as Type
+  return type as Type & { notes?: string | null; edibility?: string | null }
   },
 
   /**
@@ -205,6 +214,7 @@ export default {
     common_names: {},
     scientific_names: [],
     taxonomic_rank: null,
+    edibility: null,
     notes: null,
     pending: true,
     categories: [],

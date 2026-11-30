@@ -423,6 +423,20 @@ components:
               minLength: 1
               description: Submission notes.
               example: The fruit are edible once cooked.
+            edibility:
+              type: string
+              nullable: true
+              enum:
+                - '1'
+                - '2'
+                - '-1'
+                - null
+              description: |-
+                Type edibility.
+                - 1: Include.
+                - 2: Maybe include.
+                - -1: Not worth it (or toxic).
+              example: '1'
     Type:
       allOf:
         - $ref: '#/components/schemas/IdField'
@@ -531,6 +545,15 @@ components:
             - urls
         - type: object
           properties:
+            edibility:
+              type: string
+              nullable: true
+              description: |-
+                Type edibility.
+                - 1: Include.
+                - 2: Maybe include.
+                - -1: Not worth it (or toxic).
+              example: '1'
             notes:
               type: string
               nullable: true
