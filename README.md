@@ -83,7 +83,7 @@ Runs [`pm2`](https://pm2.keymetrics.io) with `NODE_ENV=production`. Expected to 
 ```sh
 
 yarn serve       # start or reload
-yarn serve:stop  # stop
+yarn serve:stop  # stop and remove from pm2
 yarn pm2 status  # show the process table
 yarn pm2 logs  # tail logs
 yarn pm2 monit # PM2 console
