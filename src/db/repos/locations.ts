@@ -209,29 +209,19 @@ class Locations {
   }
 
   pendingReverseGeocoding(limit: number): Promise<PendingReverseGeocoding[]> {
-    return this.db.any<PendingReverseGeocoding>(
-      'SELECT id, lat, lng ' +
-        'FROM locations ' +
-        'WHERE address IS NULL AND lat IS NOT NULL AND lng IS NOT NULL AND hidden IS NOT TRUE ' +
-        'ORDER BY updated_at DESC LIMIT ${limit}',
-      { limit },
-    )
+    return this.db.any<PendingReverseGeocoding>(sql.pendingReverseGeocoding, {
+      limit,
+    })
   }
 
   async setReverseGeocode(id: number, result: ReverseGeocode | null) {
-    await this.db.none(
-      'UPDATE locations ' +
-        'SET address = ${address}, city = COALESCE(city, ${city}), ' +
-        'state = COALESCE(state, ${state}), country = COALESCE(country, ${country}) ' +
-        'WHERE id = ${id} AND address IS NULL',
-      {
-        id,
-        address: result?.address ?? '',
-        city: result?.city ?? null,
-        state: result?.state ?? null,
-        country: result?.country ?? null,
-      },
-    )
+    await this.db.none(sql.setReverseGeocode, {
+      id,
+      address: result?.address ?? '',
+      city: result?.city ?? null,
+      state: result?.state ?? null,
+      country: result?.country ?? null,
+    })
   }
 
   delete(id: number | string) {
