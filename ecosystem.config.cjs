@@ -1,8 +1,8 @@
 module.exports = {
   name: 'api',
-  script: './src/index.ts',
+  script: './dist/index.js',
   interpreter: 'node',
-  node_args: '--import tsx --max-http-header-size=32768',
+  node_args: '--enable-source-maps --max-http-header-size=32768',
   instances: 4,
   exec_mode: 'cluster',
   merge_logs: true,

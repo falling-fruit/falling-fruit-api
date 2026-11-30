@@ -19,7 +19,9 @@
   "license": "GPL-3.0",
   "scripts": {
     "start": "yarn dbmate up && tsx scripts/seed-dev.ts && tsx watch --clear-screen=false src/index.ts",
-    "serve": "pm2 startOrReload ecosystem.config.cjs --update-env",
+    "build": "tsx scripts/build.ts",
+    "pm2": "pm2",
+    "serve": "yarn build && pm2 startOrReload ecosystem.config.cjs --update-env",
     "serve:stop": "pm2 stop ecosystem.config.cjs",
     "precommit": "yarn lint && yarn knip && yarn typecheck && yarn docs && yarn codegen && yarn test",
     "geocode": "tsx scripts/geocode-locations.ts",
@@ -69,6 +71,7 @@
     "@types/multer": "^1.4.12",
     "@types/node": "^22.16.0",
     "dbmate": "^2.37.0",
+    "esbuild": "0.28.2",
     "eslint": "^9",
     "globals": "^17.13.0",
     "kanel": "3.16.1",
