@@ -25,7 +25,11 @@ WITH l AS (
     ${hidden},
     NOW(),
     ST_SetSrid(ST_MakePoint(${lng}, ${lat}), 4326)
-  )
+  ),
+  address = CASE WHEN lat IS DISTINCT FROM ${lat} OR lng IS DISTINCT FROM ${lng} THEN NULL ELSE address END,
+  city = CASE WHEN lat IS DISTINCT FROM ${lat} OR lng IS DISTINCT FROM ${lng} THEN NULL ELSE city END,
+  state = CASE WHEN lat IS DISTINCT FROM ${lat} OR lng IS DISTINCT FROM ${lng} THEN NULL ELSE state END,
+  country = CASE WHEN lat IS DISTINCT FROM ${lat} OR lng IS DISTINCT FROM ${lng} THEN NULL ELSE country END
   WHERE id = ${id}
   RETURNING *
 )
