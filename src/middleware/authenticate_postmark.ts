@@ -10,7 +10,7 @@ function makeAuthenticatePostmark({
     res: Response,
     next: NextFunction,
   ) {
-    if (req.params.POSTMARK_SECRET !== postmarkSecret) {
+    if (req.headers['postmark_secret'] !== postmarkSecret) {
       return void res.status(401).json({ error: 'Invalid secret' })
     }
     return void next()
