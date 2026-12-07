@@ -65,6 +65,11 @@ yarn dbmate up
 yarn dbmate drop
 ```
 
+SQL queries in [`src/db/sql/`](src/db/sql/) are imported as text. When adding a
+query, register its import in [`src/db/sql/index.ts`](src/db/sql/index.ts).
+Direct Node/tsx execution needs `--import ./scripts/register-sql-loader.mjs
+--import tsx` as configured in the package scripts.
+
 ## Usage
 
 ```sh

@@ -6,12 +6,15 @@ export default tseslint.config(
   {
     ignores: [
       'src/db/generated/**',
+      'build/**',
       'docs/**',
       'uploads/**',
       '.yarn/**',
       // CommonJS config files, not part of the TypeScript project.
       '*.cjs',
       'eslint.config.js',
+      'scripts/sql-loader.mjs',
+      'scripts/register-sql-loader.mjs',
     ],
   },
   js.configs.recommended,
