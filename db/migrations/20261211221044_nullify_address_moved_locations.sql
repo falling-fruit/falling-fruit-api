@@ -23,4 +23,3 @@ where
   );
 
 -- migrate:down
-select 1/0;
