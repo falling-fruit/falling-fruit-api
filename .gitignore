@@ -2,3 +2,5 @@
 node_modules
 uploads
 .env
+types.csv*
+locations.csv*

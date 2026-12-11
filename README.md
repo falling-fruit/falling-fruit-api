@@ -108,10 +108,13 @@ yarn codegen
 ## Data export
 
 Needs `psql` (`postgresql-client`) and `bzip2` binaries.
+Writes `types.csv` and `locations.csv` to the project root directory.
+If the path to `falling-fruit-web` is provided, the CSV files are compressed,
+moved to the `build` and `public` directories of `falling-fruit-web`,
+and removed from the project root.
 
 ```sh
-scripts/export_table.sh export_locations exports/locations.csv.bz2
-scripts/export_table.sh export_types exports/types.csv.bz2
+scripts/export_data.sh <falling-fruit-web>
 ```
 
 
