@@ -1,31 +1,36 @@
 -- migrate:up
-CREATE VIEW public.export_locations AS
+CREATE SCHEMA IF NOT EXISTS export;
+
+CREATE VIEW export.locations AS
 SELECT
   l.id,
   array_to_string(l.type_ids, ', ') AS type_ids,
-  l.lat,
-  l.lng,
-  l.unverified,
-  l.description,
+  ROUND(l.lat::numeric, 6) AS lat,
+  ROUND(l.lng::numeric, 6) AS lng,
+  l.unverified::text,
+  l.description::text,
   (ARRAY['January', 'February', 'March', 'April', 'May', 'June', 'July',
          'August', 'September', 'October', 'November', 'December'])[l.season_start + 1] AS season_start,
   (ARRAY['January', 'February', 'March', 'April', 'May', 'June', 'July',
          'August', 'September', 'October', 'November', 'December'])[l.season_stop + 1] AS season_stop,
-  l.no_season,
+  l.no_season::text,
   l.author,
   l.address,
-  l.created_at,
-  l.updated_at,
+  to_char(l.created_at, 'YYYY-MM-DD HH24:MI:SS UTC') AS created_at,
+  to_char(l.updated_at, 'YYYY-MM-DD HH24:MI:SS UTC') AS updated_at,
   (ARRAY['Added by owner', 'Permitted by owner', 'Public',
          'Private but overhanging', 'Private'])[l.access + 1] AS access,
-  CASE WHEN l.import_id IS NULL THEN NULL
-       ELSE 'https://fallingfruit.org/imports/' || l.import_id END AS import_link,
+  CASE
+    WHEN l.import_id IS NULL THEN NULL
+    ELSE 'https://fallingfruit.org/imports/' || l.import_id
+  END AS import_link,
   array_to_string(l.original_ids, ', ') AS original_ids,
-  l.hidden
+  l.hidden::text
 FROM public.locations l
+where l.address is not null
 ORDER BY l.id;
 
-CREATE VIEW public.export_types AS
+CREATE VIEW export.types AS
 SELECT
   t.id,
   t.parent_id,
@@ -62,10 +67,9 @@ SELECT
     CASE WHEN t.category_mask & 4 > 0 THEN 'honeybee' END,
     CASE WHEN t.category_mask & 8 > 0 THEN 'grafter' END
   ], NULL), ', ') AS category_mask,
-  t.pending
+  t.pending::text
 FROM public.types t
 ORDER BY t.id;
 
 -- migrate:down
-DROP VIEW public.export_types;
-DROP VIEW public.export_locations;
+DROP SCHEMA export CASCADE;
