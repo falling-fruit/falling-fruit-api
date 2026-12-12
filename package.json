@@ -30,7 +30,7 @@
     "dbmate": "dbmate --no-dump-schema",
     "dbmate-test": "dbmate --no-dump-schema --env TEST_DATABASE_URL",
     "test:unit": "node --import tsx --test 'test/**/*.test.ts'",
-    "test:e2e": "yarn dbmate-test up && node --import tsx --test --experimental-test-isolation=none 'test/**/*.e2e.ts'",
+    "test:e2e": "yarn dbmate-test drop && yarn dbmate-test up && node --import tsx --test --experimental-test-isolation=none 'test/**/*.e2e.ts'",
     "codegen": "yarn dbmate-test up && kanel",
     "docs:build": "tsx scripts/build-openapi.ts",
     "docs": "yarn docs:build && yarn swagger-cli validate docs/openapi.yml",
