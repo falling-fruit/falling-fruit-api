@@ -1,6 +1,6 @@
 module.exports = {
   name: 'api',
-  script: './dist/index.js',
+  script: './build/index.js',
   interpreter: 'node',
   node_args: '--enable-source-maps --max-http-header-size=32768',
   instances: 4,

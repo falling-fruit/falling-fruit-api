@@ -8,7 +8,7 @@ export default tseslint.config(
       'src/db/generated/**',
       'docs/**',
       'uploads/**',
-      'dist/**',
+      'build/**',
       '.yarn/**',
       // CommonJS config files, not part of the TypeScript project.
       '*.cjs',
