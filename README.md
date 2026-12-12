@@ -170,12 +170,8 @@ yarn typecheck
 Location clusters are cached and updated incrementally, so sometimes they need to be rebuilt:
 
 ```sh
-Rscript --vanilla scripts/build-clusters.R
+scripts/run-sql.sh scripts/build-clusters.sql
 ```
 
-Requires `R` and the following packages installed:
-
-```r
-install.packages(c('devtools', 'data.table', 'Rcpp', 'DBI', 'RPostgres'))
-devtools::install_github("falling-fruit/fruitr")
-```
+Requires `psql`.
+Note: This temporarily blocks writing to the locations table to ensure clusters are consistent, so best run when traffic is low.
