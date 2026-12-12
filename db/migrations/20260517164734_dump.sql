@@ -1258,7 +1258,7 @@ CREATE INDEX refresh_tokens_user_id_idx ON public.refresh_tokens USING btree (us
 -- Name: unique_schema_migrations; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX unique_schema_migrations ON public.schema_migrations USING btree (version);
+CREATE UNIQUE INDEX IF NOT EXISTS unique_schema_migrations ON public.schema_migrations USING btree (version);
 
 
 --
@@ -1425,5 +1425,9 @@ GRANT ALL ON SCHEMA public TO PUBLIC;
 --
 
 -- migrate:down
--- irreversible, throw error
-SELECT 1/0
+CREATE SCHEMA temp;
+ALTER TABLE public.schema_migrations SET SCHEMA temp;
+DROP SCHEMA public CASCADE;
+CREATE SCHEMA public;
+ALTER TABLE temp.schema_migrations SET SCHEMA public;
+DROP SCHEMA temp;
