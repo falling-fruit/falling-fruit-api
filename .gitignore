@@ -4,3 +4,5 @@ uploads
 .env
 _build
 build
+types.csv*
+locations.csv*
