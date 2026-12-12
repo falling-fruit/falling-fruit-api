@@ -162,3 +162,20 @@ Type-check the TypeScript sources:
 ```sh
 yarn typecheck
 ```
+
+# Scripts
+
+## Rebuild clusters
+
+Location clusters are cached and updated incrementally, so sometimes they need to be rebuilt:
+
+```sh
+Rscript --vanilla scripts/build-clusters.R
+```
+
+Requires `R` and the following packages installed:
+
+```r
+install.packages(c('devtools', 'data.table', 'Rcpp', 'DBI', 'RPostgres'))
+devtools::install_github("falling-fruit/fruitr")
+```
