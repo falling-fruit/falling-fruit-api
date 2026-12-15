@@ -1,7 +1,3 @@
-\set ON_ERROR_STOP on
-
-BEGIN;
-
 -- Pause location writes
 LOCK TABLE locations IN SHARE ROW EXCLUSIVE MODE;
 
@@ -117,4 +113,3 @@ SELECT
 FROM cluster_result;
 
 ANALYZE clusters;
-COMMIT;

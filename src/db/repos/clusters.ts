@@ -74,6 +74,10 @@ class Clusters {
     return this.db.any<Cluster>(sql.list, values)
   }
 
+  regenerate(): Promise<null> {
+    return this.db.tx((t) => t.none(sql.regenerate))
+  }
+
   async increment({
     lng,
     lat,

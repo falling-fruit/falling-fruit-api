@@ -170,8 +170,7 @@ yarn typecheck
 Location clusters are cached and updated incrementally, so sometimes they need to be rebuilt:
 
 ```sh
-scripts/run-sql.sh scripts/build-clusters.sql
+yarn clusters:regenerate
 ```
 
-Requires `psql`.
 Note: This temporarily blocks writing to the locations table to ensure clusters are consistent, so best run when traffic is low.
