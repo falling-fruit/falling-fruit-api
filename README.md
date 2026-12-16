@@ -162,3 +162,15 @@ Type-check the TypeScript sources:
 ```sh
 yarn typecheck
 ```
+
+# Scripts
+
+## Rebuild clusters
+
+Location clusters are cached and updated incrementally, so sometimes they need to be rebuilt:
+
+```sh
+yarn clusters:regenerate
+```
+
+Note: This temporarily blocks writing to the locations table to ensure clusters are consistent, so best run when traffic is low.

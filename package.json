@@ -25,6 +25,7 @@
     "serve:stop": "pm2 delete ecosystem.config.cjs",
     "precommit": "yarn lint && yarn knip && yarn typecheck && yarn docs && yarn codegen && yarn test",
     "geocode": "tsx scripts/geocode-locations.ts",
+    "clusters:regenerate": "tsx scripts/regenerate-clusters.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
     "knip": "knip",
