@@ -9,7 +9,7 @@ WITH projected AS (
   SELECT
     (lng / 360.0) * (2 * pi() * 6378137) AS x,
     ln(tan((lat + 90) * (pi() / 360))) * 6378137 AS y,
-    muni,
+    COALESCE(muni, false) AS muni,
     type_ids
   FROM locations
   WHERE
