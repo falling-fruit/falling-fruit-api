@@ -26,4 +26,17 @@ export function wgs84_to_mercator({ x, y }: Point, clip = false): Point {
   }
 }
 
+/**
+ * Transform point from Web Mercator to WGS84.
+ *
+ * @param point - Point (Web Mercator).
+ * @returns Point (WGS84).
+ */
+export function mercator_to_wgs84({ x, y }: Point): Point {
+  return {
+    x: (x / EARTH_CIRCUMFERENCE) * 360,
+    y: (Math.atan(Math.sinh(y / EARTH_RADIUS)) * 180) / Math.PI,
+  }
+}
+
 export { EARTH_RADIUS, EARTH_CIRCUMFERENCE, MAX_LATITUDE, MAX_GRID_ZOOM }

@@ -9,6 +9,7 @@ import user from './user'
 import postmark from './postmark'
 import reports from './reports'
 import imports from './imports'
+import map from './map'
 import type { Services } from './services'
 
 function makeRoutes(services: Services) {
@@ -24,6 +25,7 @@ function makeRoutes(services: Services) {
     postmark: postmark(services),
     reports: reports(services),
     imports: imports(services),
+    map: map(services),
   }
 }
 

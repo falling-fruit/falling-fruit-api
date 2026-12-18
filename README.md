@@ -122,7 +122,7 @@ Row types in [`src/db/generated/`](src/db/generated/) are derived from the datab
 yarn codegen
 ```
 
-## Data export
+## Data import and export
 
 Needs `psql` (`postgresql-client`) and `bzip2` binaries.
 Writes `types.csv` and `locations.csv` to the project root directory.
@@ -132,6 +132,12 @@ and removed from the project root.
 
 ```sh
 scripts/export_data.sh <falling-fruit-web>
+```
+
+To develop with full locations and types tables, you can read the production values in with:
+
+```sh
+scripts/import_data.sh
 ```
 
 

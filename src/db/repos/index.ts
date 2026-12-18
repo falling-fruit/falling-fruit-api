@@ -9,6 +9,7 @@ import Imports from './imports'
 import Photos from './photos'
 import Changes from './changes'
 import Tiles from './tiles'
+import MapPoints from './mapPoints'
 
 export default {
   Clusters,
@@ -22,4 +23,5 @@ export default {
   Photos,
   Changes,
   Tiles,
+  MapPoints,
 }

@@ -16,7 +16,9 @@ export default function ({ db, auth }: Services) {
     {
       path: '/clusters',
       summary: 'Fetch Clusters.',
+      description: 'Deprecated: use `/map` instead.',
       tags: ['Clusters'],
+      deprecated: true,
       security: [{ key: [] }],
       request: {
         query: z.object({

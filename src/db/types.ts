@@ -10,6 +10,7 @@ import type Imports from './repos/imports'
 import type Photos from './repos/photos'
 import type Changes from './repos/changes'
 import type Tiles from './repos/tiles'
+import type MapPoints from './repos/mapPoints'
 
 /**
  * pg-promise protocol used by repositories.
@@ -36,6 +37,7 @@ export interface DbRepos {
   photos: Photos
   changes: Changes
   tiles: Tiles
+  mapPoints: MapPoints
 }
 
 /** Extended database object: the pg-promise protocol plus repositories. */

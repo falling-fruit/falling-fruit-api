@@ -18,7 +18,7 @@
   },
   "license": "GPL-3.0",
   "scripts": {
-    "start": "yarn dbmate up && tsx scripts/seed-dev.ts && tsx watch --clear-screen=false src/index.ts",
+    "start": "yarn dbmate up && tsx scripts/seed-dev.ts && NODE_OPTIONS=--max-http-header-size=65536 tsx watch --clear-screen=false src/index.ts",
     "build": "tsx scripts/build.ts",
     "pm2": "pm2",
     "serve": "yarn build && pm2 startOrReload ecosystem.config.cjs --update-env",

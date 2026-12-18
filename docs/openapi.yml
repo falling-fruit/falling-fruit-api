@@ -70,6 +70,8 @@ tags:
       Clusters reduce the Locations in an area to a count and a center of mass. They are computed on a nested [quadtree](https://en.wikipedia.org/wiki/Quadtree) which, for a given zoom level, divides the Earth into a 2<sup>zoom</sup> x 2<sup>zoom</sup> grid of equal-sized squares in the Web Mercator projection (EPSG:3857).
 
       Note that Clusters count the number of Location Types, not Locations. So, for example, a Location with two Types is counted twice.
+  - name: Map
+    description: 'Locations and Clusters together, for rendering a map at a given zoom level.'
   - name: Reports
     description: Users can submit problem reports for admin review.
   - name: Imports
@@ -597,6 +599,27 @@ components:
                 - Pear
           required:
             - type_ids
+    MapPoints:
+      type: object
+      properties:
+        locations:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/ListLocation'
+              - title: Location (list)
+          description: Locations in sparse areas.
+        clusters:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/Cluster'
+              - title: Cluster
+                description: Number of Locations in an area.
+          description: Clusters in dense areas.
+      required:
+        - locations
+        - clusters
     PatchLocation:
       allOf:
         - type: object
@@ -2201,10 +2224,12 @@ paths:
   /clusters:
     get:
       summary: Fetch Clusters.
+      description: 'Deprecated: use `/map` instead.'
       tags:
         - Clusters
       security:
         - key: []
+      deprecated: true
       parameters:
         - $ref: '#/components/parameters/bounds'
         - $ref: '#/components/parameters/zoom'
@@ -3596,3 +3621,33 @@ paths:
                   - $ref: '#/components/schemas/Import'
                   - title: Import
                     description: Imported dataset.
+  /map:
+    get:
+      summary: Fetch Locations and Clusters together.
+      description: 'Returns individual Locations in grid cells that hold few of them and a Cluster for each denser cell, for the grid at the given `zoom`. A cell is shown as Locations if it holds at most 15 of them, otherwise as a Cluster, regardless of `bounds`, so panning never changes how a cell is shown. At zoom 19 and finer only Locations are returned, up to 5000. Cluster counts follow the rules of `/clusters` at coarse zoom levels (Locations with multiple Types are counted once per Type) and count Locations at fine zoom levels.'
+      tags:
+        - Map
+      security:
+        - key: []
+        - key: []
+          token: []
+      parameters:
+        - $ref: '#/components/parameters/bounds'
+        - $ref: '#/components/parameters/muni'
+        - $ref: '#/components/parameters/types'
+        - schema:
+            type: integer
+            minimum: 0
+            maximum: 23
+            description: 'Grid zoom level, where the world is divided into a 2<sup>zoom</sup> x 2<sup>zoom</sup> grid.'
+          required: true
+          description: 'Grid zoom level, where the world is divided into a 2<sup>zoom</sup> x 2<sup>zoom</sup> grid.'
+          name: zoom
+          in: query
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MapPoints'

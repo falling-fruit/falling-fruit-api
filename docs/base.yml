@@ -63,6 +63,8 @@ tags:
       Clusters reduce the Locations in an area to a count and a center of mass. They are computed on a nested [quadtree](https://en.wikipedia.org/wiki/Quadtree) which, for a given zoom level, divides the Earth into a 2<sup>zoom</sup> x 2<sup>zoom</sup> grid of equal-sized squares in the Web Mercator projection (EPSG:3857).
 
       Note that Clusters count the number of Location Types, not Locations. So, for example, a Location with two Types is counted twice.
+  - name: Map
+    description: Locations and Clusters together, for rendering a map at a given zoom level.
   - name: Reports
     description: Users can submit problem reports for admin review.
   - name: Imports
