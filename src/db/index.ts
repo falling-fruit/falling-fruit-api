@@ -18,6 +18,7 @@ function makeDb(connectionString: string, attachMonitor: boolean): Db {
       obj.photos = new repos.Photos(obj, pgp)
       obj.changes = new repos.Changes(obj, pgp)
       obj.tiles = new repos.Tiles(obj, pgp)
+      obj.mapPoints = new repos.MapPoints(obj, pgp)
     },
   }
   if (attachMonitor) {

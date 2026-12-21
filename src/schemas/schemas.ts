@@ -285,6 +285,18 @@ export const ListLocation = allOf('ListLocation', [
   title: 'Location (list)',
 })
 
+export const MapPoints = register(
+  'MapPoints',
+  z.object({
+    locations: z.array(ListLocation).openapi({
+      description: 'Locations in sparse areas.',
+    }),
+    clusters: z.array(Cluster).openapi({
+      description: 'Clusters in dense areas.',
+    }),
+  }),
+)
+
 const EditLocationFields = z.object({
   type_ids: z.array(z.number().int().min(1)).openapi({
     description: 'Type IDs.',

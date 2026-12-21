@@ -2,7 +2,7 @@ module.exports = {
   name: 'api',
   script: './build/index.js',
   interpreter: 'node',
-  node_args: '--enable-source-maps --max-http-header-size=32768',
+  node_args: '--enable-source-maps --max-http-header-size=65536',
   instances: 4,
   exec_mode: 'cluster',
   merge_logs: true,

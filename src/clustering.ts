@@ -55,6 +55,54 @@ export function geohash_to_zoom(geohash: string): number {
   return geohash.length / 2 - 1
 }
 
+/** Rectangle in Web Mercator meters, as one or two x ranges (two if it crosses the antimeridian). */
+export type MercatorBox = {
+  x: [number, number][]
+  y: [number, number]
+}
+
+export function pad_mercator_box(box: MercatorBox, zoom: number): MercatorBox {
+  const half = EARTH_CIRCUMFERENCE / 2
+  const pad = EARTH_CIRCUMFERENCE / 2 ** zoom
+  const clamp = (value: number) => Math.min(Math.max(value, -half), half)
+  return {
+    x: box.x.map(([min, max]) => [clamp(min - pad), clamp(max + pad)]),
+    y: [clamp(box.y[0] - pad), clamp(box.y[1] + pad)],
+  }
+}
+
+function gridcell_range(
+  [min, max]: [number, number],
+  zoom: number,
+): [number, number] {
+  const cell_size = EARTH_CIRCUMFERENCE / 2 ** zoom
+  const last = 2 ** zoom - 1
+  const index = (value: number) =>
+    Math.min(Math.max(Math.floor((value + EARTH_CIRCUMFERENCE / 2) / cell_size), 0), last)
+  return [index(min), index(max)]
+}
+
+export function gridcell_index_ranges(
+  box: MercatorBox,
+  zoom: number,
+): { x: [number, number][]; y: [number, number] } {
+  return {
+    x: box.x.map((range) => gridcell_range(range, zoom)),
+    y: gridcell_range(box.y, zoom),
+  }
+}
+
+export function snap_mercator_box(box: MercatorBox, zoom: number): MercatorBox {
+  const cell_size = EARTH_CIRCUMFERENCE / 2 ** zoom
+  const origin = -EARTH_CIRCUMFERENCE / 2
+  const snap = ([min, max]: [number, number]): [number, number] => [
+    origin + min * cell_size,
+    origin + (max + 1) * cell_size,
+  ]
+  const ranges = gridcell_index_ranges(box, zoom)
+  return { x: ranges.x.map(snap), y: snap(ranges.y) }
+}
+
 function weighted_mean(values: number[], weights: number[]): number {
   const [value, weight] = values
     .map((value, i): [number, number] => [value, weights[i]])
