@@ -15,7 +15,7 @@ if (!apiKey) {
   throw new Error('GOOGLE_GEOCODING_API_KEY must be set')
 }
 
-const limit = Number(process.env.GEOCODE_LIMIT ?? '20')
+const limit = Number(process.env.GEOCODE_LIMIT ?? '50')
 if (!Number.isInteger(limit) || limit < 1) {
   throw new Error('GEOCODE_LIMIT must be a positive integer')
 }
