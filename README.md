@@ -122,6 +122,17 @@ Row types in [`src/db/generated/`](src/db/generated/) are derived from the datab
 yarn codegen
 ```
 
+## Database backup
+
+Needs `pg_dump` binary.
+Writes `backups/fallingfruit.<yyymmdd>.sql` for each daily backup,
+with the latest backup symlinked as `backups/fallingfruit.latest.sql`,
+and keeps the latest 14 backups.
+
+```sh
+scripts/backup_db.sh
+```
+
 ## Data export
 
 Needs `psql` (`postgresql-client`) and `bzip2` binaries.
