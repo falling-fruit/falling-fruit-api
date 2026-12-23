@@ -51,7 +51,7 @@ export default interface Locations {
 
   type_ids: number[] | null;
 
-  muni: boolean | null;
+  muni: boolean;
 
   original_ids: string[] | null;
 
@@ -112,7 +112,7 @@ export interface LocationsInitializer {
   type_ids?: number[] | null;
 
   /** Default value: false */
-  muni?: boolean | null;
+  muni?: boolean;
 
   original_ids?: string[] | null;
 
@@ -169,7 +169,7 @@ export interface LocationsMutator {
 
   type_ids?: number[] | null;
 
-  muni?: boolean | null;
+  muni?: boolean;
 
   original_ids?: string[] | null;
 
